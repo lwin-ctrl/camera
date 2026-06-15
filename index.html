@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Minimal Web Camera Stream</title>
+  <style>
+    /* တစ်စကရင်လုံး အနက်ရောင်ဖြစ်အောင် ချိန်ညှိခြင်း */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    /* ကင်မရာဗီဒီယိုပြသမည့်နေရာအား စကရင်အပြည့်ချဲ့ခြင်း */
+    #cameraView {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover; /* ကင်မရာပုံရိပ် စကရင်အပြည့်ဖြည့်ရန် */
+      z-index: 1;
+    }
+
+    /* ကင်မရာဖွင့်ရန် ခလုတ်အား အလယ်တွင် ပြသခြင်း */
+    #controls {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .btn {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      background-color: #1d4ed8;
+    }
+
+    /* Error ပြသမည့် နေရာ */
+    #errorMsg {
+      position: fixed;
+      bottom: 20px;
+      left: 5%;
+      width: 90%;
+      background: rgba(255, 0, 0, 0.8);
+      color: white;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 14px;
+      z-index: 100;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <video id="cameraView" autoplay playsinline muted></video>
+
+  <div id="controls">
+    <button class="btn" id="startBtn">OPEN CAMERA</button>
+  </div>
+
+  <div id="errorMsg"></div>
+
+  <script>
+    const video = document.getElementById('cameraView');
+    const startBtn = document.getElementById('startBtn');
+    const controls = document.getElementById('controls');
+    const errorMsg = document.getElementById('errorMsg');
+
+    startBtn.addEventListener('click', async () => {
+      try {
+        // ဖုန်း သို့မဟုတ် iPad ရဲ့ နောက်ကင်မရာ (Back Camera) ကို လှမ်းခေါ်ခြင်း
+        const constraints = {
+          video: {
+            facingMode: "environment" // ရှေ့ကင်မရာအတွက် "user" ဟု ပြောင်းနိုင်သည်
+          },
+          audio: false // အသံဖမ်းရန်မလိုသဖြင့် false ထားသည်
+        };
+
+        // ကင်မရာအသုံးပြုခွင့် တောင်းခံခြင်း
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        
+        // ရရှိလာသော ကင်မရာလှိုင်းကို video element ထဲသို့ ထည့်သွင်းခြင်း
+        video.srcObject = stream;
+        
+        // ခလုတ်ကို ဖျောက်လိုက်ခြင်း
+        controls.style.display = 'none';
+        
+      } catch (err) {
+        // ကင်မရာဖွင့်မရပါက Error ပြသရန်
+        errorMsg.style.display = 'block';
+        errorMsg.innerHTML = `Error: ${err.message}<br>Please check Safari settings or HTTPS connection.`;
+      }
+    });
+  </script>
+</body>
+</html>
